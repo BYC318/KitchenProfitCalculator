@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>流动厨房利润分配系统 | Kitchen Profit Calculator</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>流动厨房利润分配系统</h1>
+            <p class="subtitle">智能计算 · 参数可调 · 实时分配</p>
+        </header>
+
+        <div class="main-content">
+            <!-- 参数配置区域 -->
+            <section class="config-section">
+                <h2>参数配置</h2>
+                
+                <div class="config-group">
+                    <h3>基本信息</h3>
+                    <div class="form-row">
+                        <label>订单类型：</label>
+                        <select id="orderType">
+                            <option value="full">全包模式</option>
+                            <option value="half">半包模式</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-row" id="packageRow">
+                        <label>套餐价格（元/桌）：</label>
+                        <select id="packagePrice">
+                            <option value="328">328元</option>
+                            <option value="358" selected>358元</option>
+                            <option value="388">388元</option>
+                            <option value="438">438元</option>
+                            <option value="468">468元</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-row">
+                        <label>订单桌数：</label>
+                        <input type="number" id="tableCount" value="20" min="1">
+                    </div>
+                    
+                    <div class="form-row" id="totalCostRow">
+                        <label>总成本（元）：</label>
+                        <input type="number" id="totalCost" value="3000" min="0" step="100">
+                        <span class="hint">（全包模式：材料成本等；半包模式：通常为0）</span>
+                    </div>
+                </div>
+
+                <div class="config-group">
+                    <h3>人员配置</h3>
+                    <div class="form-row">
+                        <label>厨师人数：</label>
+                        <input type="number" id="chefCount" value="2" min="1">
+                    </div>
+                    
+                    <div class="form-row">
+                        <label>帮厨人数：</label>
+                        <input type="number" id="helperCount" value="2" min="0">
+                    </div>
+                    
+                    <div class="form-row">
+                        <label>外聘帮厨人数：</label>
+                        <input type="number" id="externalHelperCount" value="0" min="0">
+                        <span class="hint">（外聘人员只领取固定工资，不参与分红）</span>
+                    </div>
+                </div>
+
+                <div class="config-group">
+                    <h3>固定工资标准</h3>
+                    <div class="form-row">
+                        <label>厨师固定工资（元/次）：</label>
+                        <input type="number" id="chefSalary" value="300" min="0" step="50">
+                    </div>
+                    
+                    <div class="form-row">
+                        <label>帮厨固定工资（元/次）：</label>
+                        <input type="number" id="helperSalary" value="150" min="0" step="50">
+                    </div>
+                </div>
+
+                <div class="config-group">
+                    <h3>分配规则参数</h3>
+                    <div class="form-row">
+                        <label>全包模式预留资金（元）：</label>
+                        <input type="number" id="reservedFund" value="800" min="0" step="100">
+                    </div>
+                    
+                    <div class="form-row">
+                        <label>全包拉单奖励（元/桌）：</label>
+                        <input type="number" id="fullOrderReward" value="5" min="0" step="1">
+                    </div>
+                    
+                    <div class="form-row">
+                        <label>半包拉单奖励（元）：</label>
+                        <input type="number" id="halfOrderReward" value="100" min="0" step="10">
+                    </div>
+                    
+                    <div class="form-row">
+                        <label>做账贡献奖励（元）：</label>
+                        <input type="number" id="accountingReward" value="30" min="0" step="10">
+                    </div>
+                </div>
+
+                <div class="config-group">
+                    <h3>股东信息</h3>
+                    <div class="form-row">
+                        <label>股东人数：</label>
+                        <input type="number" id="shareholderCount" value="4" min="1" max="10">
+                    </div>
+                    
+                    <div class="form-row">
+                        <label>每人初始投资（元）：</label>
+                        <input type="number" id="investmentPerPerson" value="15000" min="0" step="1000">
+                    </div>
+                </div>
+
+                <div class="config-group">
+                    <h3>角色分配</h3>
+                    <div class="form-row">
+                        <label>拉单人：</label>
+                        <select id="orderGetter">
+                            <option value="股东A">股东A</option>
+                            <option value="股东B">股东B</option>
+                            <option value="股东C">股东C</option>
+                            <option value="股东D">股东D</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-row">
+                        <label>做账人：</label>
+                        <select id="accountant">
+                            <option value="股东A">股东A</option>
+                            <option value="股东B" selected>股东B</option>
+                            <option value="股东C">股东C</option>
+                            <option value="股东D">股东D</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button id="calculateBtn" class="calculate-btn">计算利润分配</button>
+            </section>
+
+            <!-- 结果展示区域 -->
+            <section class="result-section" id="resultSection" style="display: none;">
+                <h2>计算结果</h2>
+                
+                <div class="result-group">
+                    <h3>基础信息</h3>
+                    <div class="info-grid" id="basicInfo"></div>
+                </div>
+
+                <div class="result-group">
+                    <h3>利润计算</h3>
+                    <div class="info-grid" id="profitInfo"></div>
+                </div>
+
+                <div class="result-group">
+                    <h3>分配明细</h3>
+                    <div class="info-grid" id="distributionInfo"></div>
+                </div>
+
+                <div class="result-group">
+                    <h3>股东收入汇总</h3>
+                    <div class="table-container">
+                        <table id="shareholderTable">
+                            <thead>
+                                <tr>
+                                    <th>股东</th>
+                                    <th>拉单奖励</th>
+                                    <th>做账贡献</th>
+                                    <th>固定工资</th>
+                                    <th>股份分红</th>
+                                    <th>总收入</th>
+                                </tr>
+                            </thead>
+                            <tbody id="shareholderTableBody">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="result-group">
+                    <h3>验证</h3>
+                    <div class="info-grid" id="verificationInfo"></div>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
